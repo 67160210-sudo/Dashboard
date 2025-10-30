@@ -1,8 +1,5 @@
-
 <?php
-// dashboard.php
-// Simple Sales Dashboard (Chart.js + Bootstrap) using mysqli (no PDO)
-// ตั้งค่าการเชื่อมต่อฐานข้อมูล
+// dashboard.php - Pink Theme
 $DB_HOST = '127.0.0.1';
 $DB_USER = 's67160210';
 $DB_PASS = 'YTbnV5JE';
@@ -17,14 +14,13 @@ $mysqli->set_charset('utf8mb4');
 
 function fetch_all($mysqli, $sql) {
   $res = $mysqli->query($sql);
-  if (!$res) { return []; }
+  if (!$res) return [];
   $rows = [];
-  while ($row = $res->fetch_assoc()) { $rows[] = $row; }
+  while ($row = $res->fetch_assoc()) $rows[] = $row;
   $res->free();
   return $rows;
 }
 
-// เตรียมข้อมูลสำหรับกราฟต่าง ๆ
 $monthly = fetch_all($mysqli, "SELECT ym, net_sales FROM v_monthly_sales");
 $category = fetch_all($mysqli, "SELECT category, net_sales FROM v_sales_by_category");
 $region = fetch_all($mysqli, "SELECT region, net_sales FROM v_sales_by_region");
@@ -40,7 +36,6 @@ $kpis = fetch_all($mysqli, "
 ");
 $kpi = $kpis ? $kpis[0] : ['sales_30d'=>0,'qty_30d'=>0,'buyers_30d'=>0];
 
-// Helper for number format
 function nf($n) { return number_format((float)$n, 2); }
 ?>
 <!doctype html>
@@ -48,15 +43,26 @@ function nf($n) { return number_format((float)$n, 2); }
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Retail DW Dashboard</title>
+  <title>Retail DW Dashboard – Pink Theme</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    body { background: #0f172a; color: #e2e8f0; }
-    .card { background: #111827; border: 1px solid rgba(255,255,255,0.06); border-radius: 1rem; }
-    .card h5 { color: #e5e7eb; }
-    .kpi { font-size: 1.4rem; font-weight: 700; }
-    .sub { color: #93c5fd; font-size: .9rem; }
+    body {
+      background: #fff0f6;
+      color: #4a044e;
+      font-family: "Prompt", sans-serif;
+    }
+    h2, h5 { color: #be185d; }
+    .card {
+      background: #ffe4ef;
+      border: 1px solid #f9a8d4;
+      border-radius: 1rem;
+      box-shadow: 0 2px 6px rgba(236,72,153,0.2);
+    }
+    .kpi { font-size: 1.4rem; font-weight: 700; color: #9d174d; }
+    .sub { color: #ec4899; font-size: .9rem; }
+    .btn-danger { background: #ec4899; border-color: #ec4899; }
+    .btn-danger:hover { background: #db2777; border-color: #db2777; }
     .grid { display: grid; gap: 1rem; grid-template-columns: repeat(12, 1fr); }
     .col-12 { grid-column: span 12; }
     .col-6 { grid-column: span 6; }
@@ -71,8 +77,11 @@ function nf($n) { return number_format((float)$n, 2); }
 <body class="p-3 p-md-4">
   <div class="container-fluid">
     <div class="d-flex align-items-center justify-content-between mb-3">
-      <h2 class="mb-0">ยอดขาย (Retail DW) — Dashboard</h2>
-      <span class="sub">แหล่งข้อมูล: MySQL (mysqli)</span>
+      <h2 class="mb-0">ยอดขาย (Retail DW) — Dashboard 💖</h2>
+      <div>
+        <a href="logout.php" class="btn btn-sm btn-danger">Logout</a>
+        <span class="sub ms-2">แหล่งข้อมูล: MySQL (mysqli)</span>
+      </div>
     </div>
 
     <!-- KPI -->
@@ -91,49 +100,40 @@ function nf($n) { return number_format((float)$n, 2); }
       </div>
     </div>
 
-    <!-- Charts grid -->
+    <!-- Charts -->
     <div class="grid">
-
       <div class="card p-3 col-8">
-        <h5 class="mb-2">ยอดขายรายเดือน (2 ปี)</h5>
+        <h5>ยอดขายรายเดือน (2 ปี)</h5>
         <canvas id="chartMonthly"></canvas>
       </div>
-
       <div class="card p-3 col-4">
-        <h5 class="mb-2">สัดส่วนยอดขายตามหมวด</h5>
+        <h5>สัดส่วนยอดขายตามหมวด</h5>
         <canvas id="chartCategory"></canvas>
       </div>
-
       <div class="card p-3 col-6">
-        <h5 class="mb-2">Top 10 สินค้าขายดี</h5>
+        <h5>Top 10 สินค้าขายดี</h5>
         <canvas id="chartTopProducts"></canvas>
       </div>
-
       <div class="card p-3 col-6">
-        <h5 class="mb-2">ยอดขายตามภูมิภาค</h5>
+        <h5>ยอดขายตามภูมิภาค</h5>
         <canvas id="chartRegion"></canvas>
       </div>
-
       <div class="card p-3 col-6">
-        <h5 class="mb-2">วิธีการชำระเงิน</h5>
+        <h5>วิธีการชำระเงิน</h5>
         <canvas id="chartPayment"></canvas>
       </div>
-
       <div class="card p-3 col-6">
-        <h5 class="mb-2">ยอดขายรายชั่วโมง</h5>
+        <h5>ยอดขายรายชั่วโมง</h5>
         <canvas id="chartHourly"></canvas>
       </div>
-
       <div class="card p-3 col-12">
-        <h5 class="mb-2">ลูกค้าใหม่ vs ลูกค้าเดิม (รายวัน)</h5>
+        <h5>ลูกค้าใหม่ vs ลูกค้าเดิม (รายวัน)</h5>
         <canvas id="chartNewReturning"></canvas>
       </div>
-
     </div>
   </div>
 
 <script>
-// เตรียมข้อมูลจาก PHP -> JS
 const monthly = <?= json_encode($monthly, JSON_UNESCAPED_UNICODE) ?>;
 const category = <?= json_encode($category, JSON_UNESCAPED_UNICODE) ?>;
 const region = <?= json_encode($region, JSON_UNESCAPED_UNICODE) ?>;
@@ -142,19 +142,23 @@ const payment = <?= json_encode($payment, JSON_UNESCAPED_UNICODE) ?>;
 const hourly = <?= json_encode($hourly, JSON_UNESCAPED_UNICODE) ?>;
 const newReturning = <?= json_encode($newReturning, JSON_UNESCAPED_UNICODE) ?>;
 
-// Utility: pick labels & values
 const toXY = (arr, x, y) => ({ labels: arr.map(o => o[x]), values: arr.map(o => parseFloat(o[y])) });
+const pink = '#ec4899', lightPink = '#f9a8d4', deepPink = '#be185d';
+
+function pinkScales() {
+  return {
+    x: { ticks: { color: deepPink }, grid: { color: 'rgba(236,72,153,0.15)' } },
+    y: { ticks: { color: deepPink }, grid: { color: 'rgba(236,72,153,0.15)' } }
+  };
+}
 
 // Monthly
 (() => {
   const {labels, values} = toXY(monthly, 'ym', 'net_sales');
   new Chart(document.getElementById('chartMonthly'), {
     type: 'line',
-    data: { labels, datasets: [{ label: 'ยอดขาย (฿)', data: values, tension: .25, fill: true }] },
-    options: { plugins: { legend: { labels: { color: '#e5e7eb' } } }, scales: {
-      x: { ticks: { color: '#c7d2fe' }, grid: { color: 'rgba(255,255,255,.08)' } },
-      y: { ticks: { color: '#c7d2fe' }, grid: { color: 'rgba(255,255,255,.08)' } }
-    }}
+    data: { labels, datasets: [{ label: 'ยอดขาย (฿)', data: values, tension: .25, fill: true, borderColor: pink, backgroundColor: 'rgba(236,72,153,0.2)' }] },
+    options: { plugins: { legend: { labels: { color: deepPink } } }, scales: pinkScales() }
   });
 })();
 
@@ -163,26 +167,19 @@ const toXY = (arr, x, y) => ({ labels: arr.map(o => o[x]), values: arr.map(o => 
   const {labels, values} = toXY(category, 'category', 'net_sales');
   new Chart(document.getElementById('chartCategory'), {
     type: 'doughnut',
-    data: { labels, datasets: [{ data: values }] },
-    options: { plugins: { legend: { position: 'bottom', labels: { color: '#e5e7eb' } } } }
+    data: { labels, datasets: [{ data: values, backgroundColor: ['#f472b6','#ec4899','#db2777','#f9a8d4','#fbcfe8'] }] },
+    options: { plugins: { legend: { position: 'bottom', labels: { color: deepPink } } } }
   });
 })();
 
-// Top products
+// Top Products
 (() => {
   const labels = topProducts.map(o => o.product_name);
   const qty = topProducts.map(o => parseInt(o.qty_sold));
   new Chart(document.getElementById('chartTopProducts'), {
     type: 'bar',
-    data: { labels, datasets: [{ label: 'ชิ้นที่ขาย', data: qty }] },
-    options: {
-      indexAxis: 'y',
-      plugins: { legend: { labels: { color: '#e5e7eb' } } },
-      scales: {
-        x: { ticks: { color: '#c7d2fe' }, grid: { color: 'rgba(255,255,255,.08)' } },
-        y: { ticks: { color: '#c7d2fe' }, grid: { color: 'rgba(255,255,255,.08)' } }
-      }
-    }
+    data: { labels, datasets: [{ label: 'ชิ้นที่ขาย', data: qty, backgroundColor: pink }] },
+    options: { indexAxis: 'y', plugins: { legend: { labels: { color: deepPink } } }, scales: pinkScales() }
   });
 })();
 
@@ -191,11 +188,8 @@ const toXY = (arr, x, y) => ({ labels: arr.map(o => o[x]), values: arr.map(o => 
   const {labels, values} = toXY(region, 'region', 'net_sales');
   new Chart(document.getElementById('chartRegion'), {
     type: 'bar',
-    data: { labels, datasets: [{ label: 'ยอดขาย (฿)', data: values }] },
-    options: { plugins: { legend: { labels: { color: '#e5e7eb' } } }, scales: {
-      x: { ticks: { color: '#c7d2fe' }, grid: { color: 'rgba(255,255,255,.08)' } },
-      y: { ticks: { color: '#c7d2fe' }, grid: { color: 'rgba(255,255,255,.08)' } }
-    }}
+    data: { labels, datasets: [{ label: 'ยอดขาย (฿)', data: values, backgroundColor: lightPink, borderColor: pink }] },
+    options: { plugins: { legend: { labels: { color: deepPink } } }, scales: pinkScales() }
   });
 })();
 
@@ -204,8 +198,8 @@ const toXY = (arr, x, y) => ({ labels: arr.map(o => o[x]), values: arr.map(o => 
   const {labels, values} = toXY(payment, 'payment_method', 'net_sales');
   new Chart(document.getElementById('chartPayment'), {
     type: 'pie',
-    data: { labels, datasets: [{ data: values }] },
-    options: { plugins: { legend: { position: 'bottom', labels: { color: '#e5e7eb' } } } }
+    data: { labels, datasets: [{ data: values, backgroundColor: ['#f9a8d4','#f472b6','#ec4899','#be185d','#fbcfe8'] }] },
+    options: { plugins: { legend: { position: 'bottom', labels: { color: deepPink } } } }
   });
 })();
 
@@ -214,11 +208,8 @@ const toXY = (arr, x, y) => ({ labels: arr.map(o => o[x]), values: arr.map(o => 
   const {labels, values} = toXY(hourly, 'hour_of_day', 'net_sales');
   new Chart(document.getElementById('chartHourly'), {
     type: 'bar',
-    data: { labels, datasets: [{ label: 'ยอดขาย (฿)', data: values }] },
-    options: { plugins: { legend: { labels: { color: '#e5e7eb' } } }, scales: {
-      x: { ticks: { color: '#c7d2fe' }, grid: { color: 'rgba(255,255,255,.08)' } },
-      y: { ticks: { color: '#c7d2fe' }, grid: { color: 'rgba(255,255,255,.08)' } }
-    }}
+    data: { labels, datasets: [{ label: 'ยอดขาย (฿)', data: values, backgroundColor: pink }] },
+    options: { plugins: { legend: { labels: { color: deepPink } } }, scales: pinkScales() }
   });
 })();
 
@@ -231,17 +222,13 @@ const toXY = (arr, x, y) => ({ labels: arr.map(o => o[x]), values: arr.map(o => 
     type: 'line',
     data: { labels,
       datasets: [
-        { label: 'ลูกค้าใหม่ (฿)', data: newC, tension: .25, fill: false },
-        { label: 'ลูกค้าเดิม (฿)', data: retC, tension: .25, fill: false }
+        { label: 'ลูกค้าใหม่ (฿)', data: newC, borderColor: pink, tension: .25 },
+        { label: 'ลูกค้าเดิม (฿)', data: retC, borderColor: deepPink, tension: .25 }
       ]
     },
-    options: { plugins: { legend: { labels: { color: '#e5e7eb' } } }, scales: {
-      x: { ticks: { color: '#c7d2fe', maxTicksLimit: 12 }, grid: { color: 'rgba(255,255,255,.08)' } },
-      y: { ticks: { color: '#c7d2fe' }, grid: { color: 'rgba(255,255,255,.08)' } }
-    }}
+    options: { plugins: { legend: { labels: { color: deepPink } } }, scales: pinkScales() }
   });
 })();
 </script>
-
 </body>
 </html>
